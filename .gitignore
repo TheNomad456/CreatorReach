@@ -15,3 +15,6 @@ cmake-build-*/
 
 # VS Code local settings
 .vscode/
+
+# Private content creator contacts
+contacts.txt
