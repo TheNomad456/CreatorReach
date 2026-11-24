@@ -1,0 +1,17 @@
+
+# CMake build files
+build/
+cmake-build-*/
+
+# Compiled C++ files
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Visual Studio temporary files
+.vs/
+
+# VS Code local settings
+.vscode/
