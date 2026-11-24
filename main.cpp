@@ -5,6 +5,7 @@
 #include <vector>
 #include <algorithm>
 #include <cctype>
+#include <unordered_set>
 
 std::string trim(const std::string& text) {
     size_t start = text.find_first_not_of(" \t\r\n");
@@ -49,17 +50,40 @@ std::vector<std::string> loadContacts(const std::string& filename) {
     return contacts;
 }
 
+size_t removeDuplicates(std::vector<std::string>& contacts) {
+    std::unordered_set<std::string> seen;
+    std::vector<std::string> uniqueContacts;
+
+    for (const auto& contact : contacts) {
+        if (seen.insert(contact).second) {
+            uniqueContacts.push_back(contact);
+        }
+    }
+
+    size_t removed = contacts.size() - uniqueContacts.size();
+
+    contacts = uniqueContacts;
+
+    return removed;
+}
+
 int main() {
     std::cout << "=== CreatorReach ===\n";
     std::cout << "Content Creator Contact Manager\n\n";
 
     std::vector<std::string> contacts = loadContacts("contacts.txt");
 
+    size_t originalCount = contacts.size();
+    size_t duplicatesRemoved = removeDuplicates(contacts);
+
     for (size_t i = 0; i < contacts.size(); i++) {
         std::cout << i + 1 << ". " << contacts[i] << "\n";
     }
 
-    std::cout << "\nTotal contacts: " << contacts.size() << "\n";
+    std::cout << "\n=== Import Statistics ===\n";
+    std::cout << "Imported contacts: " << originalCount << "\n";
+    std::cout << "Duplicates removed: " << duplicatesRemoved << "\n";
+    std::cout << "Unique entries: " << contacts.size() << "\n";
 
     return 0;
 }
