@@ -287,19 +287,27 @@ size_t countContactMethods(
     return total;
 }
 
-int main() {
-    std::cout << "=== CreatorReach ===\n";
-    std::cout << "Content Creator Contact Manager\n\n";
 
-    std::vector<Contact> contacts =
-        loadContacts("contacts.txt");
+void displayMenu() {
+    std::cout << "\n========================================\n";
+    std::cout << "             CREATORREACH\n";
+    std::cout << "     Content Creator Contact Manager\n";
+    std::cout << "========================================\n\n";
 
-    size_t originalCount = contacts.size();
-    size_t duplicatesRemoved = removeDuplicates(contacts);
+    std::cout << "1. Display all creators\n";
+    std::cout << "2. Display contact statistics\n";
+    std::cout << "0. Exit application\n";
 
-    displayContacts(contacts);
+    std::cout << "\nSelect an option: ";
+}
+
+void displayStatistics(
+    const std::vector<Contact>& contacts,
+    size_t originalCount,
+    size_t duplicatesRemoved) {
 
     std::cout << "\n=== Import Statistics ===\n";
+
     std::cout << "Imported entries: "
               << originalCount << "\n";
 
@@ -311,6 +319,45 @@ int main() {
 
     std::cout << "Total contact methods: "
               << countContactMethods(contacts) << "\n";
+}
+
+int main() {
+    std::vector<Contact> contacts =
+        loadContacts("contacts.txt");
+
+    size_t originalCount = contacts.size();
+    size_t duplicatesRemoved = removeDuplicates(contacts);
+
+    std::string choice;
+
+    while (true) {
+        displayMenu();
+
+        if (!std::getline(std::cin, choice)) {
+            break;
+        }
+
+        choice = trim(choice);
+
+        if (choice == "1") {
+            displayContacts(contacts);
+        }
+        else if (choice == "2") {
+            displayStatistics(
+                contacts,
+                originalCount,
+                duplicatesRemoved
+            );
+        }
+        else if (choice == "0") {
+            std::cout << "\nThank you for using CreatorReach!\n";
+            break;
+        }
+        else {
+            std::cout << "\nInvalid option. Please try again.\n";
+        }
+    }
 
     return 0;
 }
+
