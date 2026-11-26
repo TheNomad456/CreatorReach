@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <unordered_set>
+#include <map>
 
 struct ContactMethod {
     std::string platform;
@@ -301,6 +302,7 @@ void displayMenu() {
     std::cout << "\nSelect an option: ";
 }
 
+
 void displayStatistics(
     const std::vector<Contact>& contacts,
     size_t originalCount,
@@ -319,7 +321,23 @@ void displayStatistics(
 
     std::cout << "Total contact methods: "
               << countContactMethods(contacts) << "\n";
+
+    std::map<std::string, size_t> platformCounts;
+
+    for (const auto& contact : contacts) {
+        for (const auto& method : contact.methods) {
+            platformCounts[method.platform]++;
+        }
+    }
+
+    std::cout << "\n=== Platform Statistics ===\n";
+
+    for (const auto& entry : platformCounts) {
+        std::cout << entry.first << ": "
+                  << entry.second << "\n";
+    }
 }
+
 
 int main() {
     std::vector<Contact> contacts =
