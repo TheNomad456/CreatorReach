@@ -7,10 +7,16 @@
 #include <cctype>
 #include <unordered_set>
 
+struct ContactMethod {
+    std::string platform;
+    std::string address;
+};
+
 struct Contact {
     int id;
-    std::string address;
-    std::string platform;
+    std::string name;
+    std::vector<ContactMethod> methods;
+    std::string originalEntry;
 };
 
 std::string trim(const std::string& text) {
@@ -100,13 +106,108 @@ std::string detectPlatform(const std::string& address) {
     return "Unknown";
 }
 
-std::vector<Contact> loadContacts(const std::string& filename) {
+std::vector<std::string> splitContactMethods(
+    const std::string& text) {
+
+    std::vector<std::string> methods;
+    size_t start = 0;
+
+    while (start < text.size()) {
+        size_t slash = text.find(" / ", start);
+        size_t dash = text.find(" - ", start);
+        size_t separator = slash;
+
+        if (dash != std::string::npos) {
+            std::string remaining = trim(text.substr(dash + 3));
+
+            bool looksLikeContact =
+                remaining.find('@') != std::string::npos ||
+                remaining.find(".com/") != std::string::npos ||
+                remaining.find("bsky.social") != std::string::npos ||
+                remaining.find("bsky.app/") != std::string::npos ||
+                remaining.find("https://") != std::string::npos ||
+                remaining.find("http://") != std::string::npos ||
+                remaining.rfind("r/", 0) == 0 ||
+                remaining.rfind("u/", 0) == 0;
+
+            if (looksLikeContact &&
+                (separator == std::string::npos ||
+                 dash < separator)) {
+                separator = dash;
+            }
+        }
+
+        if (separator == std::string::npos) {
+            std::string method = trim(text.substr(start));
+
+            if (!method.empty()) {
+                methods.push_back(method);
+            }
+
+            break;
+        }
+
+        std::string method =
+            trim(text.substr(start, separator - start));
+
+        if (!method.empty()) {
+            methods.push_back(method);
+        }
+
+        start = separator + 3;
+    }
+
+    return methods;
+}
+
+Contact parseContact(const std::string& line, int id) {
+    Contact contact;
+
+    contact.id = id;
+    contact.originalEntry = line;
+
+    std::string content = line;
+
+    // Extract an optional name from trailing parentheses.
+    size_t nameStart = content.rfind('(');
+
+    if (nameStart != std::string::npos &&
+        content.back() == ')') {
+
+        contact.name = trim(content.substr(
+            nameStart + 1,
+            content.size() - nameStart - 2));
+
+        content = trim(content.substr(0, nameStart));
+    }
+
+    // Extract individual contact methods.
+    std::vector<std::string> addresses =
+        splitContactMethods(content);
+
+    for (const auto& address : addresses) {
+        ContactMethod method;
+
+        method.address = address;
+        method.platform = detectPlatform(address);
+
+        contact.methods.push_back(method);
+    }
+
+    return contact;
+}
+
+std::vector<Contact> loadContacts(
+    const std::string& filename) {
+
     std::vector<Contact> contacts;
     std::ifstream file(filename);
     std::string line;
 
     if (!file.is_open()) {
-        std::cerr << "Error: Unable to open " << filename << "\n";
+        std::cerr << "Error: Unable to open "
+                  << filename << "\n";
+
         return contacts;
     }
 
@@ -117,13 +218,12 @@ std::vector<Contact> loadContacts(const std::string& filename) {
             continue;
         }
 
-        Contact contact;
-
-        contact.id = static_cast<int>(contacts.size()) + 1;
-        contact.address = line;
-        contact.platform = detectPlatform(line);
-
-        contacts.push_back(contact);
+        contacts.push_back(
+            parseContact(
+                line,
+                static_cast<int>(contacts.size()) + 1
+            )
+        );
     }
 
     return contacts;
@@ -134,7 +234,7 @@ size_t removeDuplicates(std::vector<Contact>& contacts) {
     std::vector<Contact> uniqueContacts;
 
     for (const auto& contact : contacts) {
-        if (seen.insert(contact.address).second) {
+        if (seen.insert(contact.originalEntry).second) {
             uniqueContacts.push_back(contact);
         }
     }
@@ -150,25 +250,67 @@ size_t removeDuplicates(std::vector<Contact>& contacts) {
     return removed;
 }
 
+void displayContacts(const std::vector<Contact>& contacts) {
+    for (const auto& contact : contacts) {
+        std::cout << contact.id << ". ";
+
+        if (!contact.name.empty()) {
+            std::cout << contact.name;
+        }
+        else if (!contact.methods.empty()) {
+            std::cout << contact.methods.front().address;
+        }
+        else {
+            std::cout << "Unknown creator";
+        }
+
+        std::cout << "\n";
+
+        for (const auto& method : contact.methods) {
+            std::cout << "   [" << method.platform << "] "
+                      << method.address << "\n";
+        }
+
+        std::cout << "\n";
+    }
+}
+
+size_t countContactMethods(
+    const std::vector<Contact>& contacts) {
+
+    size_t total = 0;
+
+    for (const auto& contact : contacts) {
+        total += contact.methods.size();
+    }
+
+    return total;
+}
+
 int main() {
     std::cout << "=== CreatorReach ===\n";
     std::cout << "Content Creator Contact Manager\n\n";
 
-    std::vector<Contact> contacts = loadContacts("contacts.txt");
+    std::vector<Contact> contacts =
+        loadContacts("contacts.txt");
 
     size_t originalCount = contacts.size();
     size_t duplicatesRemoved = removeDuplicates(contacts);
 
-    for (const auto& contact : contacts) {
-        std::cout << contact.id << ". "
-                  << "[" << contact.platform << "] "
-                  << contact.address << "\n";
-    }
+    displayContacts(contacts);
 
     std::cout << "\n=== Import Statistics ===\n";
-    std::cout << "Imported contacts: " << originalCount << "\n";
-    std::cout << "Duplicates removed: " << duplicatesRemoved << "\n";
-    std::cout << "Unique entries: " << contacts.size() << "\n";
+    std::cout << "Imported entries: "
+              << originalCount << "\n";
+
+    std::cout << "Duplicates removed: "
+              << duplicatesRemoved << "\n";
+
+    std::cout << "Unique entries: "
+              << contacts.size() << "\n";
+
+    std::cout << "Total contact methods: "
+              << countContactMethods(contacts) << "\n";
 
     return 0;
 }
