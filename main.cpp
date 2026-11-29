@@ -759,6 +759,7 @@ void outreachMenu() {
     std::cout << "\nMessage ready to copy and personalize.\n";
 }
 
+#ifndef UNIT_TESTING
 
 int main() {
     std::vector<Contact> contacts =
@@ -810,4 +811,5 @@ int main() {
 
     return 0;
 }
+#endif
 
