@@ -372,6 +372,7 @@ void displayMenu() {
     std::cout << "2. Display contact statistics\n";
     std::cout << "3. Sort creators\n";
     std::cout << "4. Filter by platform\n";
+    std::cout << "5. Generate outreach message\n";
     std::cout << "0. Exit application\n";
 
     std::cout << "\nSelect an option: ";
@@ -527,6 +528,238 @@ void filterByPlatform(const std::vector<Contact>& contacts) {
 }
 
 
+std::string generateMessage(
+    const std::string& platform,
+    const std::string& creatorName,
+    const std::string& gameTitle,
+    const std::string& gameLink) {
+
+    std::string greeting = creatorName.empty()
+        ? "Hi there!"
+        : "Hi " + creatorName + "!";
+
+    std::string link = gameLink.empty()
+        ? ""
+        : "\n\nGame link: " + gameLink;
+
+    if (platform == "Email") {
+        return
+            "Subject: Indie psychological thriller - " +
+            gameTitle + "\n\n" +
+
+            greeting + "\n\n" +
+
+            "I'm an independent game developer working on " +
+            gameTitle + ", a text-based, choice-driven "
+            "psychological thriller with a branching narrative "
+            "and multiple endings.\n\n"
+
+            "Every decision influences how the story unfolds, "
+            "encouraging players to explore different paths "
+            "and outcomes.\n\n"
+
+            "I thought the game might be a good fit for your "
+            "content and wanted to ask if you would be "
+            "interested in checking it out.\n\n"
+
+            "I'd be happy to share more information and "
+            "provide a review key when available." +
+
+            link + "\n\n"
+
+            "Thank you for your time!\n\n"
+            "Best regards,\n"
+            "[Developer Name]";
+    }
+
+    if (platform == "X / Twitter") {
+        return
+            greeting + " I'm developing " + gameTitle +
+            ", a text-based psychological thriller where "
+            "your choices shape the story and unlock "
+            "multiple endings. Would you be interested "
+            "in checking it out?" + link;
+    }
+
+    if (platform == "Bluesky") {
+        return
+            greeting + " I'm an indie developer working on " +
+            gameTitle + ", a text-based, choice-driven "
+            "psychological thriller with branching paths "
+            "and multiple endings. Thought it might be "
+            "something you'd enjoy exploring!" + link;
+    }
+
+    if (platform == "Instagram") {
+        return
+            greeting + "\n\n"
+
+            "I'm an indie game developer working on " +
+            gameTitle + ", a text-based psychological "
+            "thriller where player choices shape the "
+            "story and lead to different endings.\n\n"
+
+            "Would you be interested in checking it out? "
+            "I'd love to share more details with you!" + link;
+    }
+
+    if (platform == "Reddit") {
+        return
+            greeting + "\n\n"
+
+            "I'm an independent developer working on " +
+            gameTitle + ", a text-based, choice-driven "
+            "psychological thriller focused on branching "
+            "storylines, decision-making and multiple endings.\n\n"
+
+            "I wanted to ask whether this type of game "
+            "might be relevant to your content. "
+            "I'd be happy to share more information "
+            "if you're interested." + link;
+    }
+
+    if (platform == "Tumblr") {
+        return
+            greeting + "\n\n"
+
+            "I'm developing " + gameTitle +
+            ", an interactive, text-based psychological "
+            "thriller where your decisions determine "
+            "how the story unfolds and which ending "
+            "you discover.\n\n"
+
+            "I thought it might be something you'd enjoy. "
+            "Let me know if you'd like to hear more!" + link;
+    }
+
+    if (platform == "Website") {
+        return
+            greeting + "\n\n"
+
+            "I'm an independent game developer reaching "
+            "out regarding " + gameTitle +
+            ", a text-based, choice-driven psychological "
+            "thriller featuring a branching narrative "
+            "and multiple endings.\n\n"
+
+            "I would love to explore the possibility "
+            "of having the game featured in your content.\n\n"
+
+            "Please let me know if you would be "
+            "interested in receiving further information." +
+
+            link + "\n\n"
+
+            "Thank you for your consideration.";
+    }
+
+    return
+        greeting + "\n\n"
+
+        "I'm an independent developer working on " +
+        gameTitle + ", a text-based, choice-driven "
+        "psychological thriller with multiple endings.\n\n"
+
+        "Would you be interested in checking it out?" + link;
+}
+
+
+void outreachMenu() {
+    std::vector<std::string> platforms = {
+        "Email",
+        "X / Twitter",
+        "Bluesky",
+        "Instagram",
+        "Reddit",
+        "Tumblr",
+        "Website"
+    };
+
+    std::cout << "\n=== Outreach Message Generator ===\n\n";
+
+    for (size_t i = 0; i < platforms.size(); i++) {
+        std::cout << i + 1 << ". "
+                  << platforms[i] << "\n";
+    }
+
+    std::cout << "0. Return to main menu\n";
+    std::cout << "\nSelect a platform: ";
+
+    std::string choice;
+
+    if (!std::getline(std::cin, choice)) {
+        return;
+    }
+
+    choice = trim(choice);
+
+    if (choice == "0") {
+        return;
+    }
+
+    std::string selectedPlatform;
+
+    for (size_t i = 0; i < platforms.size(); i++) {
+        if (choice == std::to_string(i + 1)) {
+            selectedPlatform = platforms[i];
+            break;
+        }
+    }
+
+    if (selectedPlatform.empty()) {
+        std::cout << "\nInvalid platform selection.\n";
+        return;
+    }
+
+    std::string creatorName;
+    std::string gameTitle;
+    std::string gameLink;
+
+    std::cout << "\nCreator name (optional): ";
+
+    if (!std::getline(std::cin, creatorName)) {
+        return;
+    }
+
+    std::cout << "Game title "
+              << "(Enter for Nightfall - Welcome to Black Hills): ";
+
+    if (!std::getline(std::cin, gameTitle)) {
+        return;
+    }
+
+    std::cout << "Game link (optional): ";
+
+    if (!std::getline(std::cin, gameLink)) {
+        return;
+    }
+
+    creatorName = trim(creatorName);
+    gameTitle = trim(gameTitle);
+    gameLink = trim(gameLink);
+
+    if (gameTitle.empty()) {
+        gameTitle = "Nightfall - Welcome to Black Hills";
+    }
+
+    std::string message = generateMessage(
+        selectedPlatform,
+        creatorName,
+        gameTitle,
+        gameLink
+    );
+
+    std::cout << "\n=== Generated Outreach Message ===\n";
+    std::cout << "Platform: " << selectedPlatform << "\n\n";
+
+    std::cout << "----------------------------------------\n";
+    std::cout << message << "\n";
+    std::cout << "----------------------------------------\n";
+
+    std::cout << "\nMessage ready to copy and personalize.\n";
+}
+
+
 int main() {
     std::vector<Contact> contacts =
         loadContacts("contacts.txt");
@@ -562,6 +795,9 @@ int main() {
 
         else if (choice == "4") {
             filterByPlatform(contacts);
+        }
+        else if (choice == "5") {
+            outreachMenu();
         }
         else if (choice == "0") {
             std::cout << "\nThank you for using CreatorReach!\n";
