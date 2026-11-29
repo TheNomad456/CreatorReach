@@ -371,6 +371,7 @@ void displayMenu() {
     std::cout << "1. Display all creators\n";
     std::cout << "2. Display contact statistics\n";
     std::cout << "3. Sort creators\n";
+    std::cout << "4. Filter by platform\n";
     std::cout << "0. Exit application\n";
 
     std::cout << "\nSelect an option: ";
@@ -455,6 +456,76 @@ void sortContacts(std::vector<Contact>& contacts) {
 }
 
 
+void filterByPlatform(const std::vector<Contact>& contacts) {
+    std::map<std::string, size_t> platformCounts;
+
+    for (const auto& contact : contacts) {
+        for (const auto& method : contact.methods) {
+            platformCounts[method.platform]++;
+        }
+    }
+
+    std::vector<std::string> platforms;
+
+    std::cout << "\n=== Filter by Platform ===\n";
+
+    for (const auto& entry : platformCounts) {
+        platforms.push_back(entry.first);
+
+        std::cout << platforms.size() << ". "
+                  << entry.first << " ("
+                  << entry.second << " contact methods)\n";
+    }
+
+    std::cout << "0. Return to main menu\n";
+    std::cout << "\nSelect a platform: ";
+
+    std::string choice;
+
+    if (!std::getline(std::cin, choice)) {
+        return;
+    }
+
+    choice = trim(choice);
+
+    if (choice == "0") {
+        return;
+    }
+
+    std::string selectedPlatform;
+
+    for (size_t i = 0; i < platforms.size(); i++) {
+        if (choice == std::to_string(i + 1)) {
+            selectedPlatform = platforms[i];
+            break;
+        }
+    }
+
+    if (selectedPlatform.empty()) {
+        std::cout << "\nInvalid platform selection.\n";
+        return;
+    }
+
+    std::vector<Contact> filteredContacts;
+
+    for (const auto& contact : contacts) {
+        for (const auto& method : contact.methods) {
+            if (method.platform == selectedPlatform) {
+                filteredContacts.push_back(contact);
+                break;
+            }
+        }
+    }
+
+    std::cout << "\n=== " << selectedPlatform
+              << " Creators ===\n\n";
+
+    displayContacts(filteredContacts);
+
+    std::cout << "Matching creators: "
+              << filteredContacts.size() << "\n";
+}
+
 
 int main() {
     std::vector<Contact> contacts =
@@ -487,6 +558,10 @@ int main() {
 
         else if (choice == "3") {
             sortContacts(contacts);
+        }
+
+        else if (choice == "4") {
+            filterByPlatform(contacts);
         }
         else if (choice == "0") {
             std::cout << "\nThank you for using CreatorReach!\n";
