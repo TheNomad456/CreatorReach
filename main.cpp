@@ -20,6 +20,15 @@ struct Contact {
     std::string originalEntry;
 };
 
+class SortingStrategy {
+public:
+    virtual void sort(
+        std::vector<Contact>& contacts
+    ) const = 0;
+
+    virtual ~SortingStrategy() = default;
+};
+
 std::string trim(const std::string& text) {
     size_t start = text.find_first_not_of(" \t\r\n");
 
@@ -40,6 +49,70 @@ std::string toLower(std::string text) {
 
     return text;
 }
+
+std::string getDisplayName(const Contact& contact) {
+    if (!contact.name.empty()) {
+        return contact.name;
+    }
+
+    if (!contact.methods.empty()) {
+        return contact.methods.front().address;
+    }
+
+    return "Unknown creator";
+}
+
+
+class AlphabeticalSort : public SortingStrategy {
+public:
+    void sort(
+        std::vector<Contact>& contacts
+    ) const override {
+
+        std::stable_sort(
+            contacts.begin(),
+            contacts.end(),
+            [](const Contact& a, const Contact& b) {
+                return toLower(getDisplayName(a)) <
+                       toLower(getDisplayName(b));
+            }
+        );
+    }
+};
+
+
+class PlatformSort : public SortingStrategy {
+public:
+    void sort(
+        std::vector<Contact>& contacts
+    ) const override {
+
+        std::stable_sort(
+            contacts.begin(),
+            contacts.end(),
+            [](const Contact& a, const Contact& b) {
+
+                std::string platformA =
+                    a.methods.empty()
+                    ? "Unknown"
+                    : a.methods.front().platform;
+
+                std::string platformB =
+                    b.methods.empty()
+                    ? "Unknown"
+                    : b.methods.front().platform;
+
+                if (platformA == platformB) {
+                    return toLower(getDisplayName(a)) <
+                           toLower(getDisplayName(b));
+                }
+
+                return platformA < platformB;
+            }
+        );
+    }
+};
+
 
 bool isNumber(const std::string& text) {
     return !text.empty() &&
@@ -297,6 +370,7 @@ void displayMenu() {
 
     std::cout << "1. Display all creators\n";
     std::cout << "2. Display contact statistics\n";
+    std::cout << "3. Sort creators\n";
     std::cout << "0. Exit application\n";
 
     std::cout << "\nSelect an option: ";
@@ -339,6 +413,49 @@ void displayStatistics(
 }
 
 
+void sortContacts(std::vector<Contact>& contacts) {
+    std::cout << "\n=== Sorting Options ===\n";
+    std::cout << "1. Alphabetical sorting\n";
+    std::cout << "2. Sort by platform\n";
+    std::cout << "0. Return to main menu\n";
+    std::cout << "\nSelect a sorting method: ";
+
+    std::string choice;
+
+    if (!std::getline(std::cin, choice)) {
+        return;
+    }
+
+    choice = trim(choice);
+
+    AlphabeticalSort alphabeticalStrategy;
+    PlatformSort platformStrategy;
+
+    const SortingStrategy* strategy = nullptr;
+
+    if (choice == "1") {
+        strategy = &alphabeticalStrategy;
+    }
+    else if (choice == "2") {
+        strategy = &platformStrategy;
+    }
+    else if (choice == "0") {
+        return;
+    }
+    else {
+        std::cout << "\nInvalid sorting option.\n";
+        return;
+    }
+
+    strategy->sort(contacts);
+
+    std::cout << "\nContacts sorted successfully!\n\n";
+
+    displayContacts(contacts);
+}
+
+
+
 int main() {
     std::vector<Contact> contacts =
         loadContacts("contacts.txt");
@@ -366,6 +483,10 @@ int main() {
                 originalCount,
                 duplicatesRemoved
             );
+        }
+
+        else if (choice == "3") {
+            sortContacts(contacts);
         }
         else if (choice == "0") {
             std::cout << "\nThank you for using CreatorReach!\n";
