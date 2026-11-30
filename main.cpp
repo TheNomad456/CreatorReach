@@ -762,8 +762,19 @@ void outreachMenu() {
 #ifndef UNIT_TESTING
 
 int main() {
-    std::vector<Contact> contacts =
-        loadContacts("contacts.txt");
+    std::string filename = "contacts.txt";
+
+    std::ifstream inputFile(filename);
+
+    if (!inputFile.is_open()) {
+        filename = "contacts_sample.txt";
+
+        std::cout << "Using demonstration contact dataset.\n";
+    }
+
+    inputFile.close();
+
+    std::vector<Contact> contacts = loadContacts(filename);
 
     size_t originalCount = contacts.size();
     size_t duplicatesRemoved = removeDuplicates(contacts);

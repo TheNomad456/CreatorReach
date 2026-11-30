@@ -99,11 +99,12 @@ Creator names are optional.
 The original contact information is preserved during
 processing, and the input file is not modified.
 
-The actual marketing contact database is excluded
-from version control for privacy reasons.
+The application includes a fictional demonstration dataset
+(contacts_sample.txt).
 
-Users must provide their own contacts.txt file
-before running the application.
+If contacts.txt is unavailable, the application automatically
+loads the demonstration dataset, allowing users to test
+all functionality immediately after building the project.
 
 ## Outreach Message Generation
 
